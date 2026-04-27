@@ -1,0 +1,8 @@
+{
+  "name": "FitAI Pro",
+  "description": "Aplicativo premium de fitness com IA, treinos personalizados, sistema de assinaturas e painel administrativo.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}

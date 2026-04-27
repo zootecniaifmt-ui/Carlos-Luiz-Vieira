@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role and status",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "city": { "type": "string" },
+        "goal": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "blocked"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "number" },
+        "subscription": { "$ref": "#/entities/Subscription" },
+        "profile": { "$ref": "#/entities/Profile" }
+      },
+      "required": ["name", "email", "phone", "city", "goal", "status", "role", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription details",
+      "type": "object",
+      "properties": {
+        "plan": { "type": "string", "enum": ["free", "monthly", "quarterly", "yearly"] },
+        "status": { "type": "string", "enum": ["active", "inactive", "past_due"] },
+        "expiresAt": { "type": "number" }
+      }
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "Fitness profile details",
+      "type": "object",
+      "properties": {
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "trainingLevel": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "locationType": { "type": "string", "enum": ["gym", "home"] },
+        "timeAvailable": { "type": "number" }
+      }
+    },
+    "Workout": {
+      "title": "Workout",
+      "description": "AI generated workout",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "number" },
+        "title": { "type": "string" },
+        "exercises": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "sets": { "type": "number" },
+              "reps": { "type": "string" },
+              "weight": { "type": "string" },
+              "rest": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["userId", "date", "title", "exercises"]
+    },
+    "Diet": {
+      "title": "Diet",
+      "description": "AI generated diet plan",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "number" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "water": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["userId", "date", "calories", "protein", "water"]
+    },
+    "Evolution": {
+      "title": "Evolution",
+      "description": "Body evolution photo and analysis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "number" },
+        "photoUrl": { "type": "string" },
+        "analysis": { "type": "string" },
+        "estimatedFat": { "type": "number" }
+      },
+      "required": ["userId", "date", "photoUrl", "analysis"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile with role, subscription and basic details"
+    },
+    "workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/Workout" },
+      "description": "Generated workouts for users"
+    },
+    "diets/{dietId}": {
+      "schema": { "$ref": "#/entities/Diet" },
+      "description": "Generated diets for users"
+    },
+    "evolutions/{evolutionId}": {
+      "schema": { "$ref": "#/entities/Evolution" },
+      "description": "Evolution photos and analysis"
+    }
+  }
+}

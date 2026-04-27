@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Basic helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      // On create, user must only set themselves up as a user and pending status
+      allow create: if isSignedIn() && request.auth.uid == userId
+                    && incoming().role == 'user'
+                    && incoming().status == 'pending'
+                    && incoming().size() <= 20; // prevent bloating
+      // Only admins can change status and role. Users can update their profile and subscription (mock payment).
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (
+          request.auth.uid == userId &&
+          incoming().role == existing().role &&
+          incoming().status == existing().status
+        )
+      );
+    }
+    
+    match /workouts/{workoutId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if isSignedIn() && (incoming().userId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+    
+    match /diets/{dietId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if isSignedIn() && (incoming().userId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+    
+    match /evolutions/{evolutionId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if isSignedIn() && (incoming().userId == request.auth.uid || isAdmin());
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+  }
+}
